@@ -26,8 +26,19 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
 
   // Reintentos automáticos para mitigar "flaky tests" (pruebas inconsistentes).
-  // En entornos locales se ejecuta 0 veces para depuración rápida; en CI se reintenta hasta 2 veces.
-  retries: process.env.CI ? 2 : 0,
+  // En entornos locales se ejecuta 0 veces; en CI prioriza reintentos más altos ante fallos transitorios/red
+  // y difiere los reintentos al final para ejecutar primero toda la suite principal en paralelo.
+  retries: process.env.CI
+    ? [
+        { count: 1 },
+        {
+          count: 2,
+          condition:
+            /Timeout.*exceeded|Target crashed|worker process exited unexpectedly|ECONNRESET|ETIMEDOUT|net::ERR_/,
+        },
+      ]
+    : 0,
+  retryStrategy: 'deferred',
 
   // Número de hilos (workers) ejecutándose de manera simultánea.
   workers: 4,
@@ -50,9 +61,9 @@ export default defineConfig({
     // Graba video y lo conserva únicamente en caso de fallo para análisis posterior.
     video: 'retain-on-failure',
 
-    // Registra una traza de ejecución detallada en el primer reintento del test.
-    // Esto permite inspeccionar la consola de red, DOM y tiempos en la UI de Playwright.
-    trace: 'on-first-retry',
+    // Registra la traza en cada ejecución y la conserva en cualquier intento fallido o reintento.
+    // Esto permite inspeccionar también el fallo original (no solo el primer reintento) en la UI de Playwright.
+    trace: 'retain-on-failure-and-retries',
   },
 
   // Configuración de proyectos para probar en múltiples motores de navegación en paralelo.

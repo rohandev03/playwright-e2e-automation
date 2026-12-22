@@ -18,12 +18,14 @@
     "test:hybrid": "playwright test tests/hybrid/",
     "test:accessibility": "playwright test tests/ui/accessibility.spec.ts",
     "test:performance": "playwright test tests/ui/performance.spec.ts",
-    "test:smoke": "playwright test tests/smoke.spec.ts"
+    "test:smoke": "playwright test tests/smoke.spec.ts",
+    "test:shuffle": "playwright test --shuffle",
+    "test:failures": "playwright test --add-reporter=failures"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.9.1",
-    "@playwright/test": "^1.44.0",
-    "@types/node": "^20.12.12",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^22.20.8",
     "@typescript-eslint/eslint-plugin": "^7.10.0",
     "@typescript-eslint/parser": "^7.10.0",
     "dotenv": "^16.4.5",
